@@ -131,11 +131,11 @@ button,.btn,input,select,header nav,header nav a,header #lang{border-radius:0}
 #bgm button{width:38px;height:34px;padding:0;border-color:var(--gold)}#bgm input{width:96px;padding:0;border:0;accent-color:var(--gold);cursor:pointer}
 footer{padding-bottom:90px}
 .art{position:relative}.art img{display:block}
-.art .orig img{animation:none;clip-path:none;width:100%;height:100%}
+.orig img{display:block;animation:none;clip-path:none;width:100%!important;height:100%!important;max-width:none;margin:0;padding:0;border:0;border-radius:50%;object-fit:cover;filter:none;transform:none}
 .orig{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#14121b;color:var(--gold);font-size:14px;font-weight:700;box-shadow:0 3px 10px #000a}
 .card .art .orig{position:absolute;right:9px;bottom:9px;width:27%;max-width:46px;height:auto;aspect-ratio:1;z-index:1}
 .origin{display:inline-flex;align-items:center;gap:12px;margin:0 0 16px;color:inherit;text-decoration:none;font-weight:700}
-.origin small{display:block;font-weight:400;font-size:12px;opacity:.7}.origin:hover{color:var(--gold)}
+.origin small{display:block;font-weight:400;font-size:12px;opacity:.7}
 #detail .lore{border-left:3px solid var(--gold);padding:4px 0 4px 14px;line-height:1.8}
 body[data-lang=en] .lore{display:none}
 </style>
@@ -266,7 +266,7 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 // ใส่เพิ่มในข้อมูลม็อดได้ (ไม่บังคับ): art:'art/sanji.webp', say:'คำอธิบาย',
 // skills:[{key:'Q',name:'ชื่อสกิล',desc:'คำอธิบายสกิล',icon:'art/q.webp'}]
 function slug(m){return decodeURIComponent((m.url||m.name).split('/').pop()).replace(/\.honmod$/i,'')}
-function origin(m){const x=hero(m);return x?`<a class="origin" href="https://heroesofnewerth.com/th/learnatorium/heroes/${x.slug}" target="_blank" rel="noopener">${badge(m)}<span><small>ฮีโร่ต้นฉบับ</small>${x.name}</span></a>`:''}
+function origin(m){const x=hero(m);return x?`<div class="origin">${badge(m)}<span><small>ฮีโร่ต้นฉบับ</small>${x.name}</span></div>`:''}
 EN.unshift(['ฮีโร่ต้นฉบับ','Original hero'],['เสียงประกาศในเกม','Announcer HoN'],['ม็อดฮีโร่ในเกม','Avatar Mod HoN']);
 function route(){
  const h=location.hash.slice(1),m=MODS.find(m=>'mod-'+slug(m)===decodeURIComponent(h)),d=$('detail');
