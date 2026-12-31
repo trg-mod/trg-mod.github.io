@@ -43,12 +43,25 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:40px max(5vw,cal
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px}.cols b{display:block;color:var(--ink)}.cols a{display:block;margin-top:6px}.copy{margin-top:28px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 button.card{border:0;border-radius:0;padding:0;text-align:center}button.card>div{width:100%}.card>div:last-child{align-items:center}
+/* เวทีโชว์ม็อด */
+.hero{max-width:none;padding:0;text-align:left;--c2:#1f62e0;background:color-mix(in srgb,var(--c2) 28%,#09090b);display:grid;grid-template-columns:1fr 1fr;min-height:min(560px,72vh);transition:background .4s}
+.hero .info{align-self:center;padding:40px 4vw 40px 8vw}.hero h1{font-size:clamp(30px,5vw,68px);font-weight:700;overflow-wrap:anywhere}.hero p{color:#ffffffcc;margin:8px 0}.hero .row{justify-content:flex-start;margin-top:22px}
+.hero .btn{border-radius:10px;padding:12px 24px;background:var(--c2);border-color:var(--c2);color:#fff}.hero .btn.dark{background:none;border-color:#ffffff88}
+.slab{display:grid;place-items:center;padding:36px 6vw;background:var(--c2);clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+.slab img{width:min(360px,70%);aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px #0009;animation:pop .45s ease-out,float 5s ease-in-out .45s infinite alternate}
+@keyframes float{to{transform:translateY(-16px)}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.slab{order:-1;clip-path:none}.hero .info{padding:28px 6vw}}
+.strip{border-block:1px solid var(--line);-webkit-mask:none;mask:none}.strip:focus-within div{animation-play-state:paused}
+.strip button{display:flex;align-items:center;gap:12px;flex:none;width:210px;border:0;border-top:3px solid transparent;border-radius:0;padding:12px;text-align:left;font-size:15px;line-height:1.35}
+.strip button:hover,.strip button[aria-pressed=true]{background:var(--card);border-top-color:#fff;color:var(--ink)}
+.strip img{width:52px;height:52px;border-radius:12px;margin:0;transition:transform .25s}.strip button:hover img{transform:scale(1.18)}
+@media(prefers-reduced-motion:reduce){.strip{overflow-x:auto}}
 </style>
 </head>
 <body>
 <header><b>TRG.mod</b><nav><a href="#mods">ม็อด</a><a href="#install">ติดตั้ง</a><a href="#help">แก้ปัญหา</a></nav><button id="lang" aria-label="ไทย / English">EN</button></header>
 <div class="hero" id="hero"></div>
-<div class="strip" id="strip" aria-hidden="true"></div>
+<div class="strip" id="strip"></div>
 <section id="mods">
 <h2>ม็อดทั้งหมด</h2>
 <div class="tools"><input id="q" type="search" placeholder="ค้นหาชื่อม็อดหรือตัวละคร" aria-label="ค้นหา"><select id="sort" aria-label="เรียงตาม"><option value="new">ใหม่ล่าสุด</option><option value="name">เรียงตามชื่อ</option></select></div>
@@ -71,7 +84,14 @@ const $=id=>document.getElementById(id);
 const art=m=>`<div class="art" style="--c:${m.c}">${m.img?`<img src="${m.img}" alt="">`:m.name.slice(0,2)}</div>`;
 let type='ทั้งหมด';
 const newest=[...MODS].sort((a,b)=>b.date.localeCompare(a.date))[0];
-$('hero').innerHTML=`<div><div class="mark" aria-hidden="true">◆</div><h1>แต่งเกมในสไตล์คุณ<br>โหลดม็อดได้ฟรีแล้ววันนี้</h1><p>ม็อดใหม่ล่าสุด: ${newest.name}</p><div class="row"><a class="btn" href="#mods">เลือกม็อด →</a><button class="btn dark" data-i="${MODS.indexOf(newest)}">ดูตัวใหม่ล่าสุด</button></div></div>`;
+// สีเด่นจากไอคอนของม็อด
+function tint(m,i){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gr=0,b=0,t=0;for(let k=0;k<d.length;k+=4){const w=Math.max(d[k],d[k+1],d[k+2])-Math.min(d[k],d[k+1],d[k+2])+1;r+=d[k]*w;gr+=d[k+1]*w;b+=d[k+2]*w;t+=w}
+if(shown===i)$('hero').style.setProperty('--c2',`color-mix(in srgb,rgb(${r/t|0},${gr/t|0},${b/t|0}) 80%,#000)`)};im.src=m.img}
+let shown;
+function stage(i){const m=MODS[i];shown=i;$('hero').style.setProperty('--c2',m.c);
+ $('hero').innerHTML=`<div class="info"><h1>${m.name}</h1><p>Heroes of Newerth · ${m.type}</p><p>${m.say}</p><div class="row"><a class="btn" href="${m.url}" download>ดาวน์โหลดม็อดนี้</a><button class="btn dark" data-i="${i}">ดูรายละเอียด</button></div></div><div class="slab">${m.img?`<img src="${m.img}" alt="">`:''}</div>`;
+ if(m.img)tint(m,i);
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===i))}
 function draw(){
  $('types').innerHTML=['ทั้งหมด',...new Set(MODS.map(m=>m.type))].map(t=>`<button data-t="${t}" aria-pressed="${t===type}">${t}</button>`).join('');
  const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
@@ -97,7 +117,7 @@ const EN=[
 ['คิวตัวต่อไป','Coming next'],['นักธนูเงาจันทร์','Moonshadow Archer'],['ยักษ์ศิลา','Stone Giant'],['จิ้งจอกเก้าหาง','Nine-tailed Fox'],
 ['วิธีติดตั้ง','How to install'],['โหลดไฟล์ม็อดจากหน้านี้','Download the mod file from this page'],['เปิดโปรแกรม แล้วเพิ่มไฟล์ที่โหลดมา','Open the manager and add the file'],['กดใช้งานม็อด แล้วเข้าเกม','Apply the mod and start the game'],['ติดตั้ง','Install'],
 ['แก้ปัญหา','Troubleshooting'],['เข้าเกมแล้วยังเป็นตัวเดิม','The character looks unchanged in game'],['ตรวจว่าเปิดใช้งานม็อดแล้ว และเลือกสกินที่ม็อดรองรับ','Check the mod is applied and you picked a supported skin'],['ภาพหรือเสียงเพี้ยน','Graphics or sound glitches'],['ฮีโร่หนึ่งตัวหรือ announcer ให้เปิดทีละม็อด ปิดตัวอื่นแล้วลองใหม่','Turn off other mods for that character and retry'],['เพื่อนจะเห็นม็อดไหม','Will friends see my mod?'],['ขึ้นอยู่กับเกม โดยทั่วไปม็อดแสดงเฉพาะเครื่องที่ติดตั้ง','It depends on the game. Usually only you see it'],
-['เว็บแจกม็อดเกมฟรี','Free game mods'],['ความช่วยเหลือ','Help'],['คิว','Queue'],['ม็อด','Mods']].concat(MODS.map(m=>[m.say,m.en]),[['โดย','By'],['เปิด HoN Reborn Mod Launcher แล้วกด Custom Mod (.honmod)','Open HoN Reborn Mod Launcher and click Custom Mod (.honmod)'],['กด + ADD .honmod แล้วเลือกไฟล์ที่โหลดมา','Click + ADD .honmod and choose the file'],['กด APPLY MODS','Click APPLY MODS'],['กด PLAY แล้วเข้าเกม','Click PLAY and start the game'],['ฮีโร่หนึ่งตัวหรือ announcer ให้เปิดทีละม็อด ปิดตัวอื่นแล้วลองใหม่','Use one mod per hero, and one announcer. Turn the others off and retry']]).sort((a,b)=>b[0].length-a[0].length);
+['เว็บแจกม็อดเกมฟรี','Free game mods'],['ความช่วยเหลือ','Help'],['คิว','Queue'],['ม็อด','Mods']].concat(MODS.map(m=>[m.say,m.en]),[['โดย','By'],['ดาวน์โหลดม็อดนี้','Download this mod'],['เปิด HoN Reborn Mod Launcher แล้วกด Custom Mod (.honmod)','Open HoN Reborn Mod Launcher and click Custom Mod (.honmod)'],['กด + ADD .honmod แล้วเลือกไฟล์ที่โหลดมา','Click + ADD .honmod and choose the file'],['กด APPLY MODS','Click APPLY MODS'],['กด PLAY แล้วเข้าเกม','Click PLAY and start the game'],['ฮีโร่หนึ่งตัวหรือ announcer ให้เปิดทีละม็อด ปิดตัวอื่นแล้วลองใหม่','Use one mod per hero, and one announcer. Turn the others off and retry']]).sort((a,b)=>b[0].length-a[0].length);
 let lang='th';try{lang=localStorage.getItem('lang')||'th'}catch(e){}
 const tr=s=>EN.reduce((x,[th,en])=>x.split(th).join(en),s);
 function apply(){
@@ -111,7 +131,9 @@ function apply(){
 $('lang').onclick=()=>{lang=lang==='en'?'th':'en';try{localStorage.setItem('lang',lang)}catch(e){}apply()};
 document.addEventListener('click',apply);
 $('q').addEventListener('input',apply);$('sort').addEventListener('change',apply);
-const pics=MODS.filter(m=>m.img).map(m=>`<img src="${m.img}" alt="">`).join('');$('strip').innerHTML=`<div>${pics}${pics}</div>`;
+const pics=MODS.map((m,i)=>`<button data-s="${i}">${m.img?`<img src="${m.img}" alt="">`:''}<span>${m.name}</span></button>`).join('');$('strip').innerHTML=`<div>${pics}${pics}</div>`;
+$('strip').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;stage(+b.dataset.s);$('hero').scrollIntoView({block:'nearest'})};
+stage(MODS.indexOf(newest));
 // การ์ดเอียงตามเมาส์
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  $('list').addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.firstElementChild.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`});
